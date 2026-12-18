@@ -6,8 +6,12 @@ see AGENTS.md for the rules.
 
   cs_rpt_crop_sown  one row per farmer-plot-season registration
   cs_rpt_sowing     one row per sowing line; area_sown_ha is the area to SUM
+  cs_rpt_planning, cs_rpt_cultivation, cs_rpt_harvest
+                    one row per active planning, cultivation and harvest line, with
+                    the same filter columns as cs_rpt_sowing (hectares, quintals)
 """
 
+import copy
 from typing import Any
 
 import asyncpg
@@ -212,3 +216,148 @@ async def get_crop_by_lifecycle_stage(filters: ChartFilters = Depends(), pool: a
 async def get_crop_by_record_state(filters: ChartFilters = Depends(), pool: asyncpg.Pool = Depends(get_db_pool)):
     # A breakdown by status must see every status, so no ACTIVE default here.
     return await registrations_by(pool, filters, "record_status", "record_state", default_active=False)
+
+
+# Each measure of the planned-vs-actual charts: view, its area column, the name it is given below.
+AREA_SOURCES = (
+    ("cs_rpt_planning", "planned_area_ha", "planned"),
+    ("cs_rpt_sowing", "area_sown_ha", "sown"),
+    ("cs_rpt_cultivation", "actual_crop_area_ha", "cultivated"),
+    ("cs_rpt_harvest", "area_harvested_ha", "harvested"),
+)
+
+
+async def planned_vs_actual(
+    pool: asyncpg.Pool, filters: ChartFilters, inner: str, outer: str, group: str, extra: tuple[str, ...] = ()
+) -> Rows:
+    """Hectares planned, sown, cultivated and harvested, per `group`.
+
+    The four views carry the same filter columns, so one WHERE clause serves
+    them all. `inner` names the grouping columns of every line, `outer` is what
+    is selected per group. All three are fixed literals from the handlers below.
+    """
+    # The planning, cultivation and harvest views hold active lines only, so a recordState that
+    # sowing alone could honour would mix states: the chart counts active lines throughout.
+    active = copy.copy(filters)
+    active.recordState = None
+    where = build_where_clause(active, extra=extra)
+    lines = " UNION ALL ".join(
+        f"SELECT {inner}, "
+        + ", ".join(f"{column} AS {name}" if name == own else f"NULL::numeric AS {name}" for _, _, name in AREA_SOURCES)
+        + f" FROM {view} {where.sql}"
+        for view, column, own in AREA_SOURCES
+    )
+    query = f"""
+        SELECT
+            {outer},
+            COALESCE(SUM(planned), 0)::float8        AS planned_area,
+            COALESCE(SUM(sown), 0)::float8           AS sown_area,
+            COALESCE(SUM(cultivated), 0)::float8     AS cultivated_area,
+            COALESCE(SUM(harvested), 0)::float8      AS harvested_area
+        FROM ({lines}) AS lines
+        GROUP BY {group}
+        ORDER BY planned_area DESC, {group}
+    """
+    return await fetch(pool, query, where)
+
+
+@router.get("/cropPlannedVsActual", response_model=Rows)
+async def get_planned_vs_actual(filters: ChartFilters = Depends(), pool: asyncpg.Pool = Depends(get_db_pool)):
+    return await planned_vs_actual(
+        pool,
+        filters,
+        inner="commodity AS crop_code, commodity_name AS crop",
+        outer="MAX(crop) AS crop, crop_code",
+        group="crop_code",
+        extra=("commodity IS NOT NULL",),
+    )
+
+
+@router.get("/cropPlannedVsActualByYear", response_model=Rows)
+async def get_planned_vs_actual_by_year(filters: ChartFilters = Depends(), pool: asyncpg.Pool = Depends(get_db_pool)):
+    return await planned_vs_actual(
+        pool,
+        filters,
+        inner="COALESCE(crop_year, 'Unknown') AS crop_year",
+        outer="crop_year",
+        group="crop_year",
+    )
+
+
+async def planned_vs_actual_by_geo_level(pool: asyncpg.Pool, filters: ChartFilters, level: str) -> Rows:
+    """Planned vs actual per administrative unit; `level` comes from the fixed handlers below."""
+    name, code = geo.name_column(level), geo.code_column(level)
+    return await planned_vs_actual(
+        pool,
+        filters,
+        inner=f"{name} AS {level}, {code} AS {level}_code",
+        outer=f"COALESCE(MAX({level}), 'Unknown') AS {level}, COALESCE({level}_code, 'Unknown') AS {level}_code",
+        group=f"{level}_code, CASE WHEN {level}_code IS NULL THEN {level} END",
+    )
+
+
+@router.get("/cropPlannedVsActualByRegion", response_model=Rows)
+async def get_planned_vs_actual_by_region(filters: ChartFilters = Depends(), pool: asyncpg.Pool = Depends(get_db_pool)):
+    return await planned_vs_actual_by_geo_level(pool, filters, "region")
+
+
+@router.get("/cropPlannedVsActualByZone", response_model=Rows)
+async def get_planned_vs_actual_by_zone(filters: ChartFilters = Depends(), pool: asyncpg.Pool = Depends(get_db_pool)):
+    return await planned_vs_actual_by_geo_level(pool, filters, "zone")
+
+
+@router.get("/cropPlannedVsActualByWoreda", response_model=Rows)
+async def get_planned_vs_actual_by_woreda(filters: ChartFilters = Depends(), pool: asyncpg.Pool = Depends(get_db_pool)):
+    return await planned_vs_actual_by_geo_level(pool, filters, "woreda")
+
+
+@router.get("/cropPlannedVsActualByKebele", response_model=Rows)
+async def get_planned_vs_actual_by_kebele(filters: ChartFilters = Depends(), pool: asyncpg.Pool = Depends(get_db_pool)):
+    return await planned_vs_actual_by_geo_level(pool, filters, "kebele")
+
+
+@router.get("/cropProductivity", response_model=Rows)
+async def get_productivity(filters: ChartFilters = Depends(), pool: asyncpg.Pool = Depends(get_db_pool)):
+    # Quintals per hectare. Only lines with an area and a quantity count, so a line missing one does
+    # not skew the ratio of sums; the area is above 0 there, so the division cannot fail.
+    where = build_where_clause(
+        filters, extra=("commodity IS NOT NULL", "area_harvested_ha > 0", "qty_harvested_qtl IS NOT NULL")
+    )
+    query = f"""
+        SELECT
+            MAX(commodity_name)                                                    AS crop,
+            commodity                                                              AS crop_code,
+            SUM(qty_harvested_qtl)::float8                                         AS qty_harvested,
+            SUM(area_harvested_ha)::float8                                         AS area_harvested,
+            ROUND(SUM(qty_harvested_qtl) / NULLIF(SUM(area_harvested_ha), 0), 2)::float8 AS yield_per_ha
+        FROM cs_rpt_harvest
+        {where.sql}
+        GROUP BY commodity
+        ORDER BY yield_per_ha DESC, crop_code
+    """
+    return await fetch(pool, query, where)
+
+
+@router.get("/cropForecast", response_model=Rows)
+async def get_forecast(filters: ChartFilters = Depends(), pool: asyncpg.Pool = Depends(get_db_pool)):
+    # Forecast production (quintals) from the planning lines, against what the harvest lines hold so far.
+    where = build_where_clause(filters, extra=("commodity IS NOT NULL",))
+    query = f"""
+        SELECT
+            MAX(crop)                                    AS crop,
+            crop_code,
+            COALESCE(SUM(planned_area), 0)::float8       AS planned_area,
+            COALESCE(SUM(forecast), 0)::float8           AS forecast_production,
+            COALESCE(SUM(harvested), 0)::float8          AS harvested_quantity
+        FROM (
+            SELECT commodity AS crop_code, commodity_name AS crop, planned_area_ha AS planned_area,
+                   forecast_production_qtl AS forecast, NULL::numeric AS harvested
+            FROM cs_rpt_planning {where.sql}
+            UNION ALL
+            SELECT commodity, commodity_name, NULL::numeric, NULL::numeric, qty_harvested_qtl
+            FROM cs_rpt_harvest {where.sql}
+        ) AS lines
+        GROUP BY crop_code
+        ORDER BY forecast_production DESC, crop_code
+    """
+    return await fetch(pool, query, where)

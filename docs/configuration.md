@@ -69,7 +69,7 @@ The service only reads, so give it a dedicated read-only role:
 CREATE ROLE dashboard_ro LOGIN PASSWORD '…';
 GRANT CONNECT ON DATABASE cropsown_registry TO dashboard_ro;
 GRANT USAGE ON SCHEMA public TO dashboard_ro;
-GRANT SELECT ON cs_rpt_crop_sown, cs_rpt_sowing TO dashboard_ro;
+GRANT SELECT ON cs_rpt_crop_sown, cs_rpt_sowing, cs_rpt_planning, cs_rpt_cultivation, cs_rpt_harvest TO dashboard_ro;
 ```
 
 This is enough for every endpoint. `GET /health` only needs the ability to connect. The registry's

@@ -72,7 +72,7 @@ TEST_DATABASE_URL=postgresql://postgres:test@127.0.0.1:55499/postgres make test
 For each database test, a fixture in `tests/conftest.py`:
 
 1. creates a uniquely named schema (`test_dash_<random>`)
-2. creates `cs_rpt_crop_sown` and `cs_rpt_sowing` tables in it, with the reporting views' columns,
+2. creates `cs_rpt_crop_sown`, `cs_rpt_sowing`, `cs_rpt_planning`, `cs_rpt_cultivation` and `cs_rpt_harvest` tables in it, with the reporting views' columns,
    and loads a fixed dataset of five registrations and seven sowing lines
 3. opens a pool whose `search_path` is that schema, and swaps it in for the app's pool through
    FastAPI dependency overrides

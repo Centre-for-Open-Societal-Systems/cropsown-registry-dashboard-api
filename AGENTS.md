@@ -27,7 +27,7 @@ The reporting views themselves are defined in the crop sown registry repository
 ## Rules
 
 ### Data access
-- Query **only** `cs_rpt_crop_sown` and `cs_rpt_sowing`. Never query the `g2p_register_*` tables: a
+- Query **only** the `cs_rpt_*` views: `cs_rpt_crop_sown`, `cs_rpt_sowing`, `cs_rpt_planning`, `cs_rpt_cultivation`, `cs_rpt_harvest`. Never query the `g2p_register_*` tables: a
   change the registry makes to its schema is absorbed by its reporting views, not by this service.
 - Aggregate area from `area_sown_ha` only: it is normalised to hectares from the recorded unit.
 - Count farmers with `COUNT(DISTINCT farmer_key)`: one farmer may register several plots.
@@ -36,7 +36,7 @@ The reporting views themselves are defined in the crop sown registry repository
 - Filter and group geography by `<level>_code`; label with `<level>_name`. Use `geo.code_column()` /
   `geo.name_column()` rather than writing the column names.
 - `build_where_clause` counts `ACTIVE` records unless `recordState` is given (on the sowing view,
-  active lines of active registrations). Pass `default_active=False` only for a breakdown by status.
+  active lines of active registrations; the planning, cultivation and harvest views hold active lines only). Pass `default_active=False` only for a breakdown by status.
 - Crops, seasons and ownership types come from the registry's lookup table, so they are returned
   with both their label and their lookup key (`crop`, `crop_code`). Workflow values (`status`,
   `lifecycle_stage`) are returned as codes.
