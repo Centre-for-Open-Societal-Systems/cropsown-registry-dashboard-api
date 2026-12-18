@@ -192,7 +192,8 @@ Sowing per month, oldest first. A line not sown yet is dated by its registration
 Hectares planned (planning lines), sown (sowing lines), cultivated (actual crop area on cultivation
 lines) and harvested (area harvested on harvest lines), per crop, crop year or administrative unit,
 largest plan first. A group with only some of the four still appears, with 0 for the others. Active
-lines of active registrations only; `recordState` other than `ACTIVE` returns `[]`.
+lines of active registrations only; `recordState` is ignored here, because only the sowing lines
+keep retired ones.
 
 | Field | Type | Meaning |
 | --- | --- | --- |
@@ -214,7 +215,8 @@ lines of active registrations only; `recordState` other than `ACTIVE` returns `[
 ### `GET /api/v1/charts/cropProductivity`
 
 Quintals harvested per hectare per crop, highest first: the quantity harvested divided by the area
-harvested, over harvest lines that have both (a line missing one does not skew the ratio). The
+harvested, over harvest lines that have both (a line missing one does not skew the ratio). Only active lines are
+reported, so `recordState` other than `ACTIVE` gives `[]`. The
 yield is rounded to 2 decimals. No harvest lines gives `[]`.
 
 | Field | Type | Meaning |

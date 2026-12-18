@@ -259,9 +259,17 @@ async def test_forecast_against_harvested_so_far(client):
 @pytest.mark.parametrize(
     "chart", ["cropPlannedVsActual", "cropPlannedVsActualByRegion", "cropProductivity", "cropForecast"]
 )
-@pytest.mark.parametrize("params", [{"cropYear": "1999"}, {"recordState": "INACTIVE"}])
-async def test_no_matching_data_is_an_empty_list(client, chart, params):
-    assert await get(client, chart, **params) == []
+async def test_no_matching_data_is_an_empty_list(client, chart):
+    assert await get(client, chart, cropYear="1999") == []
+
+
+@pytest.mark.parametrize("chart", ["cropProductivity", "cropForecast"])
+async def test_lines_that_are_not_active_are_not_reported(client, chart):
+    assert await get(client, chart, recordState="INACTIVE") == []
+
+
+async def test_planned_vs_actual_counts_active_lines_whatever_the_record_state(client):
+    assert await get(client, "cropPlannedVsActual", recordState="INACTIVE") == await get(client, "cropPlannedVsActual")
 
 
 async def test_unknown_chart_is_404(client):

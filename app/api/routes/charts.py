@@ -11,6 +11,7 @@ see AGENTS.md for the rules.
                     the same filter columns as cs_rpt_sowing (hectares, quintals)
 """
 
+import copy
 from typing import Any
 
 import asyncpg
@@ -235,7 +236,11 @@ async def planned_vs_actual(
     them all. `inner` names the grouping columns of every line, `outer` is what
     is selected per group. All three are fixed literals from the handlers below.
     """
-    where = build_where_clause(filters, extra=extra)
+    # The planning, cultivation and harvest views hold active lines only, so a recordState that
+    # sowing alone could honour would mix states: the chart counts active lines throughout.
+    active = copy.copy(filters)
+    active.recordState = None
+    where = build_where_clause(active, extra=extra)
     lines = " UNION ALL ".join(
         f"SELECT {inner}, "
         + ", ".join(f"{column} AS {name}" if name == own else f"NULL::numeric AS {name}" for _, _, name in AREA_SOURCES)
