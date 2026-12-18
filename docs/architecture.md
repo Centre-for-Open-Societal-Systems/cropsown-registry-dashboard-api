@@ -6,7 +6,7 @@
 flowchart LR
     UI[OAN dashboards<br/>browser] --> BFF[OAN dashboards BFF<br/>15-minute cache]
     BFF -->|GET /api/v1/charts/&lt;id&gt;| API[cropsown-registry-dashboard-api]
-    API -->|SELECT, aggregates only| V[(cs_rpt_crop_sown<br/>cs_rpt_sowing)]
+    API -->|SELECT, aggregates only| V[(cs_rpt_crop_sown<br/>cs_rpt_sowing<br/>cs_rpt_planning<br/>cs_rpt_cultivation<br/>cs_rpt_harvest)]
     subgraph DB[crop sown registry database]
         V
         T[(g2p_register_crop_sowns<br/>g2p_register_sowings<br/>g2p_register_cultivations<br/>g2p_attribute_values)]
@@ -28,6 +28,9 @@ flowchart LR
 | --- | --- | --- |
 | `cs_rpt_crop_sown` | one row per farmer-plot-season registration (`g2p_register_crop_sowns`) | registrations by workflow status, lifecycle stage and record status |
 | `cs_rpt_sowing` | one row per sowing line (`g2p_register_sowings`), with the registration's geography, status, season and farmer carried down | area, crops, ownership, seasons, trend |
+| `cs_rpt_planning` | one row per active planning line (`g2p_register_plannings`), with the same carried-down columns | planned area, forecast production |
+| `cs_rpt_cultivation` | one row per active cultivation line (`g2p_register_cultivations`) | actual cultivated area |
+| `cs_rpt_harvest` | one row per active harvest line (`g2p_register_harvests`) | area and quantity harvested, productivity |
 
 Columns worth knowing:
 

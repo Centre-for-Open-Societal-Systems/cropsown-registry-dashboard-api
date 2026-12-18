@@ -35,7 +35,7 @@ Every chart endpoint returns a **JSON array of row objects**. There is no envelo
 - a chart with no matching data returns `[]`
 - a single-figure chart (`cropKpis`) returns an array with one object
 
-Counts are JSON integers; areas are floating-point **hectares**.
+Counts are JSON integers; areas are floating-point **hectares** and quantities floating-point **quintals**.
 
 Crops, seasons and ownership types come from the registry's lookup table, so they are returned both
 as a label (`crop`, `season`, `ownership_type`) and as the lookup key (`crop_code`, `season_code`,
@@ -184,6 +184,73 @@ Sowing per month, oldest first. A line not sown yet is dated by its registration
 | `farmers` | integer | Distinct farmers |
 | `total_area` | number | Hectares sown |
 | `owned_area` | number | … on owned plots |
+
+---
+
+### `GET /api/v1/charts/cropPlannedVsActual`, `…ByYear`, `…ByRegion`, `…ByZone`, `…ByWoreda`, `…ByKebele`
+
+Hectares planned (planning lines), sown (sowing lines), cultivated (actual crop area on cultivation
+lines) and harvested (area harvested on harvest lines), per crop, crop year or administrative unit,
+largest plan first. A group with only some of the four still appears, with 0 for the others. Active
+lines of active registrations only; `recordState` other than `ACTIVE` returns `[]`.
+
+| Field | Type | Meaning |
+| --- | --- | --- |
+| `crop`, `crop_code` | string | `cropPlannedVsActual`: crop label and lookup key |
+| `crop_year` | string | `…ByYear`: the crop year, or `"Unknown"` |
+| `<level>`, `<level>_code` | string | `…ByRegion`, `…ByZone`, `…ByWoreda`, `…ByKebele`: name and P-code, `"Unknown"` without an address |
+| `planned_area` | number | Hectares planned |
+| `sown_area` | number | Hectares sown |
+| `cultivated_area` | number | Hectares actually cultivated |
+| `harvested_area` | number | Hectares harvested |
+
+```json
+[{"crop": "Wheat", "crop_code": "CROP_COMMODITY_WHEAT", "planned_area": 120.5, "sown_area": 98.0,
+  "cultivated_area": 95.25, "harvested_area": 80.0}]
+```
+
+---
+
+### `GET /api/v1/charts/cropProductivity`
+
+Quintals harvested per hectare per crop, highest first: the quantity harvested divided by the area
+harvested, over harvest lines that have both (a line missing one does not skew the ratio). The
+yield is rounded to 2 decimals. No harvest lines gives `[]`.
+
+| Field | Type | Meaning |
+| --- | --- | --- |
+| `crop` | string | Crop label |
+| `crop_code` | string | Crop lookup key |
+| `qty_harvested` | number | Quintals harvested |
+| `area_harvested` | number | Hectares harvested |
+| `yield_per_ha` | number | Quintals per hectare |
+
+```json
+[{"crop": "Teff", "crop_code": "CROP_COMMODITY_TEFF", "qty_harvested": 420.0, "area_harvested": 30.0,
+  "yield_per_ha": 14.0}]
+```
+
+---
+
+### `GET /api/v1/charts/cropForecast`
+
+Forecast production per crop against the quantity harvested so far, largest forecast first. Expected
+yield is entered in quintals for the planning line as a whole, so the forecast is the sum of the
+expected yields; it is not planned area multiplied by it. A planning line without an expected yield
+forecasts 0.
+
+| Field | Type | Meaning |
+| --- | --- | --- |
+| `crop` | string | Crop label |
+| `crop_code` | string | Crop lookup key |
+| `planned_area` | number | Hectares planned |
+| `forecast_production` | number | Quintals expected |
+| `harvested_quantity` | number | Quintals harvested so far |
+
+```json
+[{"crop": "Maize", "crop_code": "CROP_COMMODITY_MAIZE", "planned_area": 60.0, "forecast_production": 1800.0,
+  "harvested_quantity": 950.0}]
+```
 
 ---
 

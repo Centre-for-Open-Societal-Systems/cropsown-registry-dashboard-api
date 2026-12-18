@@ -72,6 +72,60 @@ CREATE TABLE cs_rpt_sowing (
     region_name text, zone_name text, woreda_name text, kebele_name text,
     region_code text, zone_code text, woreda_code text, kebele_code text
 );
+CREATE TABLE cs_rpt_planning (
+    planning_id varchar PRIMARY KEY,
+    crop_sown_id varchar,
+    record_status varchar,
+    crop_sown_record_status varchar,
+    status text,
+    lifecycle_stage text,
+    crop_year text,
+    production_season text,
+    farmer_key text,
+    commodity text, commodity_name text,
+    season text, season_name text,
+    planned_area_ha numeric(18, 6),
+    expected_yield_qtl numeric(18, 6),
+    forecast_production_qtl numeric(18, 6),
+    planned_date date,
+    region_name text, zone_name text, woreda_name text, kebele_name text,
+    region_code text, zone_code text, woreda_code text, kebele_code text
+);
+CREATE TABLE cs_rpt_cultivation (
+    cultivation_id varchar PRIMARY KEY,
+    crop_sown_id varchar,
+    record_status varchar,
+    crop_sown_record_status varchar,
+    status text,
+    lifecycle_stage text,
+    crop_year text,
+    production_season text,
+    farmer_key text,
+    commodity text, commodity_name text,
+    season text, season_name text,
+    actual_crop_area_ha numeric(18, 6),
+    actual_yield_qtl numeric(18, 6),
+    cultivation_date date,
+    region_name text, zone_name text, woreda_name text, kebele_name text,
+    region_code text, zone_code text, woreda_code text, kebele_code text
+);
+CREATE TABLE cs_rpt_harvest (
+    harvest_id varchar PRIMARY KEY,
+    crop_sown_id varchar,
+    record_status varchar,
+    crop_sown_record_status varchar,
+    status text,
+    lifecycle_stage text,
+    crop_year text,
+    production_season text,
+    farmer_key text,
+    commodity text, commodity_name text,
+    area_harvested_ha numeric(18, 6),
+    qty_harvested_qtl numeric(18, 6),
+    harvest_date date,
+    region_name text, zone_name text, woreda_name text, kebele_name text,
+    region_code text, zone_code text, woreda_code text, kebele_code text
+);
 """
 
 
@@ -111,6 +165,34 @@ SOWINGS = [
     ("s5", "c3", "INACTIVE", "CROP_COMMODITY_TEFF", MEHER, 4.0, "2026-07-03", None),
     ("s6", "c4", "ACTIVE", "CROP_COMMODITY_WHEAT", MEHER, 9.0, "2026-07-04", OWNER),
     ("s7", "c5", "ACTIVE", "CROP_COMMODITY_SORGHUM", MEHER, 0.0, "2026-06-05", None),
+]
+
+# The planning, cultivation and harvest views hold ACTIVE lines only. Planned hectares and expected
+# yield (quintals) per planning line; p4 has no expected yield; p5 belongs to a retired registration.
+PLANNINGS = [
+    ("p1", "c1", "CROP_COMMODITY_WHEAT", 3.0, 30.0),
+    ("p2", "c1", "CROP_COMMODITY_TEFF", 1.0, 8.0),
+    ("p3", "c3", "CROP_COMMODITY_WHEAT", 4.0, 50.0),
+    ("p4", "c2", "CROP_COMMODITY_MAIZE", 2.0, None),
+    ("p5", "c4", "CROP_COMMODITY_WHEAT", 9.0, 90.0),
+]
+
+# Actual cultivated hectares per cultivation line.
+CULTIVATIONS = [
+    ("u1", "c1", "CROP_COMMODITY_WHEAT", 2.0),
+    ("u2", "c3", "CROP_COMMODITY_WHEAT", 2.5),
+    ("u3", "c1", "CROP_COMMODITY_TEFF", 0.5),
+]
+
+# Hectares and quintals per harvest line. h4 has no area and h5 no quantity, so neither enters a yield;
+# h6 belongs to a retired registration.
+HARVESTS = [
+    ("h1", "c1", "CROP_COMMODITY_WHEAT", 2.0, 24.0),
+    ("h2", "c3", "CROP_COMMODITY_WHEAT", 2.0, 18.0),
+    ("h3", "c1", "CROP_COMMODITY_TEFF", 0.5, 6.0),
+    ("h4", "c3", "CROP_COMMODITY_WHEAT", None, 5.0),
+    ("h5", "c3", "CROP_COMMODITY_WHEAT", 1.0, None),
+    ("h6", "c4", "CROP_COMMODITY_WHEAT", 5.0, 50.0),
 ]
 
 
@@ -166,6 +248,33 @@ async def _seed(conn: asyncpg.Connection) -> None:
             *names,
             *codes,
         )
+    for pid, cid, crop, planned, expected in PLANNINGS:
+        p_rstatus, status, stage, year, p_season, reg, farmer, names, codes = parent[cid]
+        await conn.execute(
+            f"INSERT INTO cs_rpt_planning VALUES ({_params(25)})",
+            pid, cid, "ACTIVE", p_rstatus, status, stage, year, p_season, farmer,
+            crop, CROP_NAME[crop], p_season, SEASON_NAME[p_season],
+            planned, expected, expected, _date(reg),
+            *names, *codes,
+        )  # fmt: skip
+    for uid, cid, crop, area in CULTIVATIONS:
+        p_rstatus, status, stage, year, p_season, reg, farmer, names, codes = parent[cid]
+        await conn.execute(
+            f"INSERT INTO cs_rpt_cultivation VALUES ({_params(24)})",
+            uid, cid, "ACTIVE", p_rstatus, status, stage, year, p_season, farmer,
+            crop, CROP_NAME[crop], p_season, SEASON_NAME[p_season],
+            area, None, _date(reg),
+            *names, *codes,
+        )  # fmt: skip
+    for hid, cid, crop, area, qty in HARVESTS:
+        p_rstatus, status, stage, year, p_season, reg, farmer, names, codes = parent[cid]
+        await conn.execute(
+            f"INSERT INTO cs_rpt_harvest VALUES ({_params(22)})",
+            hid, cid, "ACTIVE", p_rstatus, status, stage, year, p_season, farmer,
+            crop, CROP_NAME[crop],
+            area, qty, _date(reg),
+            *names, *codes,
+        )  # fmt: skip
 
 
 @pytest.fixture

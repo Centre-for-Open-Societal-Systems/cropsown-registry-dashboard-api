@@ -1,5 +1,8 @@
 import pytest
 
+# What every planned-vs-actual row measures, in hectares.
+AREAS = ("planned_area", "sown_area", "cultivated_area", "harvested_area")
+
 # The keys each oan_dashboards component reads. A chart whose keys drift from
 # these renders empty in the UI without any error, so pin them here.
 CONTRACT = {
@@ -24,6 +27,14 @@ CONTRACT = {
     "cropByStatus": {"status", "registrations"},
     "cropByLifecycleStage": {"lifecycle_stage", "registrations"},
     "cropByRecordState": {"record_state", "registrations"},
+    "cropPlannedVsActual": {"crop", "crop_code", *AREAS},
+    "cropPlannedVsActualByYear": {"crop_year", *AREAS},
+    "cropPlannedVsActualByRegion": {"region", "region_code", *AREAS},
+    "cropPlannedVsActualByZone": {"zone", "zone_code", *AREAS},
+    "cropPlannedVsActualByWoreda": {"woreda", "woreda_code", *AREAS},
+    "cropPlannedVsActualByKebele": {"kebele", "kebele_code", *AREAS},
+    "cropProductivity": {"crop", "crop_code", "qty_harvested", "area_harvested", "yield_per_ha"},
+    "cropForecast": {"crop", "crop_code", "planned_area", "forecast_production", "harvested_quantity"},
 }
 
 ALL_FILTERS = {
@@ -185,6 +196,72 @@ async def test_lifecycle_breakdown(client):
 async def test_record_state_breakdown_sees_every_status(client):
     rows = await get(client, "cropByRecordState")
     assert {r["record_state"]: r["registrations"] for r in rows} == {"ACTIVE": 4, "INACTIVE": 1}
+
+
+def areas(row):
+    return tuple(row[k] for k in AREAS)
+
+
+async def test_planned_vs_actual_by_crop(client):
+    rows = await get(client, "cropPlannedVsActual")
+    # p5, s6, h6 belong to a retired registration; s5 is a retired line. A crop sown with nothing planned is kept.
+    assert [(r["crop"], r["crop_code"], *areas(r)) for r in rows] == [
+        ("Wheat", "CROP_COMMODITY_WHEAT", *map(pytest.approx, (7.0, 5.0, 4.5, 5.0))),
+        ("Maize", "CROP_COMMODITY_MAIZE", *map(pytest.approx, (2.0, 1.5, 0, 0))),
+        ("Teff", "CROP_COMMODITY_TEFF", *map(pytest.approx, (1.0, 0.5, 0.5, 0.5))),
+        ("Sorghum", "CROP_COMMODITY_SORGHUM", 0, 0, 0, 0),
+    ]
+
+
+async def test_planned_vs_actual_by_year(client):
+    rows = await get(client, "cropPlannedVsActualByYear")
+    assert [(r["crop_year"], *areas(r)) for r in rows] == [
+        ("2026", *map(pytest.approx, (10.0, 7.0, 5.0, 5.5))),
+        ("2025", 0, 0, 0, 0),
+    ]
+
+
+async def test_planned_vs_actual_by_region_reports_a_missing_address_as_unknown(client):
+    rows = await get(client, "cropPlannedVsActualByRegion")
+    assert [(r["region"], r["region_code"], *areas(r)) for r in rows] == [
+        ("Oromia", "ET04", *map(pytest.approx, (6.0, 4.0, 2.5, 2.5))),
+        ("Afar", "ET02", *map(pytest.approx, (4.0, 3.0, 2.5, 3.0))),
+        ("Unknown", "Unknown", 0, 0, 0, 0),
+    ]
+
+
+async def test_planned_vs_actual_honours_the_filters(client):
+    rows = await get(client, "cropPlannedVsActual", commodity="teff", region="ET04")
+    assert [(r["crop"], *areas(r)) for r in rows] == [("Teff", *map(pytest.approx, (1.0, 0.5, 0.5, 0.5)))]
+    rows = await get(client, "cropPlannedVsActualByYear", cropYear="2025")
+    assert [(r["crop_year"], *areas(r)) for r in rows] == [("2025", 0, 0, 0, 0)]
+
+
+async def test_productivity_is_quantity_over_area_for_lines_with_both(client):
+    rows = await get(client, "cropProductivity")
+    # h4 has no area, h5 no quantity, h6 is on a retired registration.
+    assert [(r["crop"], r["qty_harvested"], r["area_harvested"], r["yield_per_ha"]) for r in rows] == [
+        ("Teff", pytest.approx(6.0), pytest.approx(0.5), pytest.approx(12.0)),
+        ("Wheat", pytest.approx(42.0), pytest.approx(4.0), pytest.approx(10.5)),
+    ]
+
+
+async def test_forecast_against_harvested_so_far(client):
+    rows = await get(client, "cropForecast")
+    # p4 has no expected yield, so it forecasts nothing; h4's quantity counts as harvested though it has no area.
+    assert [(r["crop"], r["planned_area"], r["forecast_production"], r["harvested_quantity"]) for r in rows] == [
+        ("Wheat", pytest.approx(7.0), pytest.approx(80.0), pytest.approx(47.0)),
+        ("Teff", pytest.approx(1.0), pytest.approx(8.0), pytest.approx(6.0)),
+        ("Maize", pytest.approx(2.0), 0, 0),
+    ]
+
+
+@pytest.mark.parametrize(
+    "chart", ["cropPlannedVsActual", "cropPlannedVsActualByRegion", "cropProductivity", "cropForecast"]
+)
+@pytest.mark.parametrize("params", [{"cropYear": "1999"}, {"recordState": "INACTIVE"}])
+async def test_no_matching_data_is_an_empty_list(client, chart, params):
+    assert await get(client, chart, **params) == []
 
 
 async def test_unknown_chart_is_404(client):

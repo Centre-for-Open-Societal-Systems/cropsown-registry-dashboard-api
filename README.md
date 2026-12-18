@@ -3,7 +3,7 @@
 The **dashboard service** of the OpenG2P crop sown registry: a read-only HTTP service that serves
 aggregate statistics about the registry to the OAN dashboards. It exposes one endpoint per dashboard
 chart and computes each response from the registry's materialized reporting views
-(`cs_rpt_crop_sown`, `cs_rpt_sowing`).
+(`cs_rpt_crop_sown`, `cs_rpt_sowing`, `cs_rpt_planning`, `cs_rpt_cultivation`, `cs_rpt_harvest`).
 
 Each registry (farmer, livestock, crop sown, …) publishes its statistics through its own dashboard
 service, and all of them share one HTTP contract. This service is the only component that holds
@@ -56,6 +56,9 @@ npx newman run "postman/Crop Sown Registry Dashboard Service.postman_collection.
 | `GET /api/v1/charts/cropLandTenureSplit` | Plots and hectares per ownership type |
 | `GET /api/v1/charts/cropBySeason` | Hectares and farmers per sowing season |
 | `GET /api/v1/charts/cropTrendByMonth` | Farmers, area and owned area per sowing month |
+| `GET /api/v1/charts/cropPlannedVsActual` | Hectares planned, sown, cultivated and harvested per crop; `…ByYear`, `…ByRegion`, `…ByZone`, `…ByWoreda`, `…ByKebele` give the same per crop year and per unit |
+| `GET /api/v1/charts/cropProductivity` | Quintals harvested per hectare per crop |
+| `GET /api/v1/charts/cropForecast` | Forecast production against quantity harvested so far, per crop |
 | `GET /api/v1/charts/cropByStatus` | Registrations per approval-workflow status |
 | `GET /api/v1/charts/cropByLifecycleStage` | Registrations per lifecycle stage |
 | `GET /api/v1/charts/cropByRecordState` | Registrations per record status |

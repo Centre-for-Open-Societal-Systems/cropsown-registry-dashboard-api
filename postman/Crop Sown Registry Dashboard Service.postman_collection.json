@@ -1271,6 +1271,758 @@
           "body": "[{\"record_state\": \"ACTIVE\", \"registrations\": 4}, {\"record_state\": \"INACTIVE\", \"registrations\": 1}]"
         }
       ]
+    },
+    {
+      "name": "cropPlannedVsActual",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/charts/cropPlannedVsActual",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "charts",
+            "cropPlannedVsActual"
+          ],
+          "query": [
+            {
+              "key": "region",
+              "value": "ET04",
+              "disabled": true
+            },
+            {
+              "key": "zone",
+              "value": "ET0407",
+              "disabled": true
+            },
+            {
+              "key": "woreda",
+              "value": "ET040706",
+              "disabled": true
+            },
+            {
+              "key": "kebele",
+              "value": "",
+              "disabled": true
+            },
+            {
+              "key": "recordState",
+              "value": "ACTIVE",
+              "disabled": true
+            },
+            {
+              "key": "status",
+              "value": "APPROVED",
+              "disabled": true
+            },
+            {
+              "key": "season",
+              "value": "MEHER",
+              "disabled": true
+            },
+            {
+              "key": "cropYear",
+              "value": "2026",
+              "disabled": true
+            },
+            {
+              "key": "commodity",
+              "value": "WHEAT",
+              "disabled": true
+            }
+          ]
+        },
+        "description": "Hectares planned, sown, cultivated and harvested per crop, largest plan first.\n\nReturns a JSON array of rows with keys: `crop`, `crop_code`, `cultivated_area`, `harvested_area`, `planned_area`, `sown_area`."
+      },
+      "response": [
+        {
+          "name": "Example (test fixture data)",
+          "originalRequest": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/charts/cropPlannedVsActual",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "charts",
+                "cropPlannedVsActual"
+              ]
+            }
+          },
+          "status": "OK",
+          "code": 200,
+          "_postman_previewlanguage": "json",
+          "header": null,
+          "cookie": [],
+          "body": "[{\"crop\": \"Wheat\", \"crop_code\": \"CROP_COMMODITY_WHEAT\", \"planned_area\": 7.0, \"sown_area\": 5.0, \"cultivated_area\": 4.5, \"harvested_area\": 5.0}, {\"crop\": \"Maize\", \"crop_code\": \"CROP_COMMODITY_MAIZE\", \"planned_area\": 2.0, \"sown_area\": 1.5, \"cultivated_area\": 0.0, \"harvested_area\": 0.0}, {\"crop\": \"Teff\", \"crop_code\": \"CROP_COMMODITY_TEFF\", \"planned_area\": 1.0, \"sown_area\": 0.5, \"cultivated_area\": 0.5, \"harvested_area\": 0.5}, {\"crop\": \"Sorghum\", \"crop_code\": \"CROP_COMMODITY_SORGHUM\", \"planned_area\": 0.0, \"sown_area\": 0.0, \"cultivated_area\": 0.0, \"harvested_area\": 0.0}]"
+        }
+      ]
+    },
+    {
+      "name": "cropPlannedVsActualByYear",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/charts/cropPlannedVsActualByYear",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "charts",
+            "cropPlannedVsActualByYear"
+          ],
+          "query": [
+            {
+              "key": "region",
+              "value": "ET04",
+              "disabled": true
+            },
+            {
+              "key": "zone",
+              "value": "ET0407",
+              "disabled": true
+            },
+            {
+              "key": "woreda",
+              "value": "ET040706",
+              "disabled": true
+            },
+            {
+              "key": "kebele",
+              "value": "",
+              "disabled": true
+            },
+            {
+              "key": "recordState",
+              "value": "ACTIVE",
+              "disabled": true
+            },
+            {
+              "key": "status",
+              "value": "APPROVED",
+              "disabled": true
+            },
+            {
+              "key": "season",
+              "value": "MEHER",
+              "disabled": true
+            },
+            {
+              "key": "cropYear",
+              "value": "2026",
+              "disabled": true
+            },
+            {
+              "key": "commodity",
+              "value": "WHEAT",
+              "disabled": true
+            }
+          ]
+        },
+        "description": "Hectares planned, sown, cultivated and harvested per crop year.\n\nReturns a JSON array of rows with keys: `crop_year`, `cultivated_area`, `harvested_area`, `planned_area`, `sown_area`."
+      },
+      "response": [
+        {
+          "name": "Example (test fixture data)",
+          "originalRequest": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/charts/cropPlannedVsActualByYear",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "charts",
+                "cropPlannedVsActualByYear"
+              ]
+            }
+          },
+          "status": "OK",
+          "code": 200,
+          "_postman_previewlanguage": "json",
+          "header": null,
+          "cookie": [],
+          "body": "[{\"crop_year\": \"2026\", \"planned_area\": 10.0, \"sown_area\": 7.0, \"cultivated_area\": 5.0, \"harvested_area\": 5.5}, {\"crop_year\": \"2025\", \"planned_area\": 0.0, \"sown_area\": 0.0, \"cultivated_area\": 0.0, \"harvested_area\": 0.0}]"
+        }
+      ]
+    },
+    {
+      "name": "cropPlannedVsActualByRegion",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/charts/cropPlannedVsActualByRegion",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "charts",
+            "cropPlannedVsActualByRegion"
+          ],
+          "query": [
+            {
+              "key": "region",
+              "value": "ET04",
+              "disabled": true
+            },
+            {
+              "key": "zone",
+              "value": "ET0407",
+              "disabled": true
+            },
+            {
+              "key": "woreda",
+              "value": "ET040706",
+              "disabled": true
+            },
+            {
+              "key": "kebele",
+              "value": "",
+              "disabled": true
+            },
+            {
+              "key": "recordState",
+              "value": "ACTIVE",
+              "disabled": true
+            },
+            {
+              "key": "status",
+              "value": "APPROVED",
+              "disabled": true
+            },
+            {
+              "key": "season",
+              "value": "MEHER",
+              "disabled": true
+            },
+            {
+              "key": "cropYear",
+              "value": "2026",
+              "disabled": true
+            },
+            {
+              "key": "commodity",
+              "value": "WHEAT",
+              "disabled": true
+            }
+          ]
+        },
+        "description": "Hectares planned, sown, cultivated and harvested per region.\n\nReturns a JSON array of rows with keys: `cultivated_area`, `harvested_area`, `planned_area`, `region`, `region_code`, `sown_area`."
+      },
+      "response": [
+        {
+          "name": "Example (test fixture data)",
+          "originalRequest": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/charts/cropPlannedVsActualByRegion",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "charts",
+                "cropPlannedVsActualByRegion"
+              ]
+            }
+          },
+          "status": "OK",
+          "code": 200,
+          "_postman_previewlanguage": "json",
+          "header": null,
+          "cookie": [],
+          "body": "[{\"region\": \"Oromia\", \"region_code\": \"ET04\", \"planned_area\": 6.0, \"sown_area\": 4.0, \"cultivated_area\": 2.5, \"harvested_area\": 2.5}, {\"region\": \"Afar\", \"region_code\": \"ET02\", \"planned_area\": 4.0, \"sown_area\": 3.0, \"cultivated_area\": 2.5, \"harvested_area\": 3.0}, {\"region\": \"Unknown\", \"region_code\": \"Unknown\", \"planned_area\": 0.0, \"sown_area\": 0.0, \"cultivated_area\": 0.0, \"harvested_area\": 0.0}]"
+        }
+      ]
+    },
+    {
+      "name": "cropPlannedVsActualByZone",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/charts/cropPlannedVsActualByZone",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "charts",
+            "cropPlannedVsActualByZone"
+          ],
+          "query": [
+            {
+              "key": "region",
+              "value": "ET04",
+              "disabled": true
+            },
+            {
+              "key": "zone",
+              "value": "ET0407",
+              "disabled": true
+            },
+            {
+              "key": "woreda",
+              "value": "ET040706",
+              "disabled": true
+            },
+            {
+              "key": "kebele",
+              "value": "",
+              "disabled": true
+            },
+            {
+              "key": "recordState",
+              "value": "ACTIVE",
+              "disabled": true
+            },
+            {
+              "key": "status",
+              "value": "APPROVED",
+              "disabled": true
+            },
+            {
+              "key": "season",
+              "value": "MEHER",
+              "disabled": true
+            },
+            {
+              "key": "cropYear",
+              "value": "2026",
+              "disabled": true
+            },
+            {
+              "key": "commodity",
+              "value": "WHEAT",
+              "disabled": true
+            }
+          ]
+        },
+        "description": "Hectares planned, sown, cultivated and harvested per zone.\n\nReturns a JSON array of rows with keys: `cultivated_area`, `harvested_area`, `planned_area`, `sown_area`, `zone`, `zone_code`."
+      },
+      "response": [
+        {
+          "name": "Example (test fixture data)",
+          "originalRequest": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/charts/cropPlannedVsActualByZone",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "charts",
+                "cropPlannedVsActualByZone"
+              ]
+            }
+          },
+          "status": "OK",
+          "code": 200,
+          "_postman_previewlanguage": "json",
+          "header": null,
+          "cookie": [],
+          "body": "[{\"zone\": \"Example zone\", \"zone_code\": \"ET0000\", \"planned_area\": 1.0, \"sown_area\": 1.0, \"cultivated_area\": 1.0, \"harvested_area\": 1.0}]"
+        }
+      ]
+    },
+    {
+      "name": "cropPlannedVsActualByWoreda",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/charts/cropPlannedVsActualByWoreda",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "charts",
+            "cropPlannedVsActualByWoreda"
+          ],
+          "query": [
+            {
+              "key": "region",
+              "value": "ET04",
+              "disabled": true
+            },
+            {
+              "key": "zone",
+              "value": "ET0407",
+              "disabled": true
+            },
+            {
+              "key": "woreda",
+              "value": "ET040706",
+              "disabled": true
+            },
+            {
+              "key": "kebele",
+              "value": "",
+              "disabled": true
+            },
+            {
+              "key": "recordState",
+              "value": "ACTIVE",
+              "disabled": true
+            },
+            {
+              "key": "status",
+              "value": "APPROVED",
+              "disabled": true
+            },
+            {
+              "key": "season",
+              "value": "MEHER",
+              "disabled": true
+            },
+            {
+              "key": "cropYear",
+              "value": "2026",
+              "disabled": true
+            },
+            {
+              "key": "commodity",
+              "value": "WHEAT",
+              "disabled": true
+            }
+          ]
+        },
+        "description": "Hectares planned, sown, cultivated and harvested per woreda.\n\nReturns a JSON array of rows with keys: `cultivated_area`, `harvested_area`, `planned_area`, `sown_area`, `woreda`, `woreda_code`."
+      },
+      "response": [
+        {
+          "name": "Example (test fixture data)",
+          "originalRequest": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/charts/cropPlannedVsActualByWoreda",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "charts",
+                "cropPlannedVsActualByWoreda"
+              ]
+            }
+          },
+          "status": "OK",
+          "code": 200,
+          "_postman_previewlanguage": "json",
+          "header": null,
+          "cookie": [],
+          "body": "[{\"woreda\": \"Example woreda\", \"woreda_code\": \"ET0000\", \"planned_area\": 1.0, \"sown_area\": 1.0, \"cultivated_area\": 1.0, \"harvested_area\": 1.0}]"
+        }
+      ]
+    },
+    {
+      "name": "cropPlannedVsActualByKebele",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/charts/cropPlannedVsActualByKebele",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "charts",
+            "cropPlannedVsActualByKebele"
+          ],
+          "query": [
+            {
+              "key": "region",
+              "value": "ET04",
+              "disabled": true
+            },
+            {
+              "key": "zone",
+              "value": "ET0407",
+              "disabled": true
+            },
+            {
+              "key": "woreda",
+              "value": "ET040706",
+              "disabled": true
+            },
+            {
+              "key": "kebele",
+              "value": "",
+              "disabled": true
+            },
+            {
+              "key": "recordState",
+              "value": "ACTIVE",
+              "disabled": true
+            },
+            {
+              "key": "status",
+              "value": "APPROVED",
+              "disabled": true
+            },
+            {
+              "key": "season",
+              "value": "MEHER",
+              "disabled": true
+            },
+            {
+              "key": "cropYear",
+              "value": "2026",
+              "disabled": true
+            },
+            {
+              "key": "commodity",
+              "value": "WHEAT",
+              "disabled": true
+            }
+          ]
+        },
+        "description": "Hectares planned, sown, cultivated and harvested per kebele.\n\nReturns a JSON array of rows with keys: `cultivated_area`, `harvested_area`, `kebele`, `kebele_code`, `planned_area`, `sown_area`."
+      },
+      "response": [
+        {
+          "name": "Example (test fixture data)",
+          "originalRequest": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/charts/cropPlannedVsActualByKebele",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "charts",
+                "cropPlannedVsActualByKebele"
+              ]
+            }
+          },
+          "status": "OK",
+          "code": 200,
+          "_postman_previewlanguage": "json",
+          "header": null,
+          "cookie": [],
+          "body": "[{\"kebele\": \"Example kebele\", \"kebele_code\": \"ET0000\", \"planned_area\": 1.0, \"sown_area\": 1.0, \"cultivated_area\": 1.0, \"harvested_area\": 1.0}]"
+        }
+      ]
+    },
+    {
+      "name": "cropProductivity",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/charts/cropProductivity",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "charts",
+            "cropProductivity"
+          ],
+          "query": [
+            {
+              "key": "region",
+              "value": "ET04",
+              "disabled": true
+            },
+            {
+              "key": "zone",
+              "value": "ET0407",
+              "disabled": true
+            },
+            {
+              "key": "woreda",
+              "value": "ET040706",
+              "disabled": true
+            },
+            {
+              "key": "kebele",
+              "value": "",
+              "disabled": true
+            },
+            {
+              "key": "recordState",
+              "value": "ACTIVE",
+              "disabled": true
+            },
+            {
+              "key": "status",
+              "value": "APPROVED",
+              "disabled": true
+            },
+            {
+              "key": "season",
+              "value": "MEHER",
+              "disabled": true
+            },
+            {
+              "key": "cropYear",
+              "value": "2026",
+              "disabled": true
+            },
+            {
+              "key": "commodity",
+              "value": "WHEAT",
+              "disabled": true
+            }
+          ]
+        },
+        "description": "Quintals harvested per hectare by crop (quantity harvested / area harvested), highest first.\n\nReturns a JSON array of rows with keys: `area_harvested`, `crop`, `crop_code`, `qty_harvested`, `yield_per_ha`."
+      },
+      "response": [
+        {
+          "name": "Example (test fixture data)",
+          "originalRequest": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/charts/cropProductivity",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "charts",
+                "cropProductivity"
+              ]
+            }
+          },
+          "status": "OK",
+          "code": 200,
+          "_postman_previewlanguage": "json",
+          "header": null,
+          "cookie": [],
+          "body": "[{\"crop\": \"Teff\", \"crop_code\": \"CROP_COMMODITY_TEFF\", \"qty_harvested\": 6.0, \"area_harvested\": 0.5, \"yield_per_ha\": 12.0}, {\"crop\": \"Wheat\", \"crop_code\": \"CROP_COMMODITY_WHEAT\", \"qty_harvested\": 42.0, \"area_harvested\": 4.0, \"yield_per_ha\": 10.5}]"
+        }
+      ]
+    },
+    {
+      "name": "cropForecast",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/charts/cropForecast",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "charts",
+            "cropForecast"
+          ],
+          "query": [
+            {
+              "key": "region",
+              "value": "ET04",
+              "disabled": true
+            },
+            {
+              "key": "zone",
+              "value": "ET0407",
+              "disabled": true
+            },
+            {
+              "key": "woreda",
+              "value": "ET040706",
+              "disabled": true
+            },
+            {
+              "key": "kebele",
+              "value": "",
+              "disabled": true
+            },
+            {
+              "key": "recordState",
+              "value": "ACTIVE",
+              "disabled": true
+            },
+            {
+              "key": "status",
+              "value": "APPROVED",
+              "disabled": true
+            },
+            {
+              "key": "season",
+              "value": "MEHER",
+              "disabled": true
+            },
+            {
+              "key": "cropYear",
+              "value": "2026",
+              "disabled": true
+            },
+            {
+              "key": "commodity",
+              "value": "WHEAT",
+              "disabled": true
+            }
+          ]
+        },
+        "description": "Forecast production in quintals per crop, against the quantity harvested so far.\n\nReturns a JSON array of rows with keys: `crop`, `crop_code`, `forecast_production`, `harvested_quantity`, `planned_area`."
+      },
+      "response": [
+        {
+          "name": "Example (test fixture data)",
+          "originalRequest": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/charts/cropForecast",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "charts",
+                "cropForecast"
+              ]
+            }
+          },
+          "status": "OK",
+          "code": 200,
+          "_postman_previewlanguage": "json",
+          "header": null,
+          "cookie": [],
+          "body": "[{\"crop\": \"Wheat\", \"crop_code\": \"CROP_COMMODITY_WHEAT\", \"planned_area\": 7.0, \"forecast_production\": 80.0, \"harvested_quantity\": 47.0}, {\"crop\": \"Teff\", \"crop_code\": \"CROP_COMMODITY_TEFF\", \"planned_area\": 1.0, \"forecast_production\": 8.0, \"harvested_quantity\": 6.0}, {\"crop\": \"Maize\", \"crop_code\": \"CROP_COMMODITY_MAIZE\", \"planned_area\": 2.0, \"forecast_production\": 0.0, \"harvested_quantity\": 0.0}]"
+        }
+      ]
     }
   ],
   "event": [
@@ -1280,7 +2032,7 @@
         "type": "text/javascript",
         "exec": [
           "// Contract checks for every request. Keys per chart mirror CONTRACT in the service's tests/test_charts.py.",
-          "const CONTRACT = {\"cropKpis\": [\"avg_plot_size\", \"crop_types\", \"farmers\", \"owned_area\", \"registrations\", \"total_area\", \"woredas_reporting\"], \"cropAreaByCrop\": [\"area\", \"crop\", \"crop_code\", \"farmers\"], \"cropAreaByRegion\": [\"farmer_count\", \"farmers\", \"region\", \"region_code\"], \"cropAreaByZone\": [\"farmer_count\", \"farmers\", \"zone\", \"zone_code\"], \"cropAreaByWoreda\": [\"farmer_count\", \"farmers\", \"woreda\", \"woreda_code\"], \"cropAreaByKebele\": [\"farmer_count\", \"farmers\", \"kebele\", \"kebele_code\"], \"cropTopWoredas\": [\"area\", \"farmers\", \"woreda\", \"woreda_code\"], \"cropLandTenureSplit\": [\"area\", \"ownership_type\", \"ownership_type_code\", \"parcels\"], \"cropBySeason\": [\"area\", \"farmers\", \"season\", \"season_code\"], \"cropTrendByMonth\": [\"farmers\", \"owned_area\", \"period\", \"total_area\"], \"cropByStatus\": [\"registrations\", \"status\"], \"cropByLifecycleStage\": [\"lifecycle_stage\", \"registrations\"], \"cropByRecordState\": [\"record_state\", \"registrations\"]};",
+          "const CONTRACT = {\"cropKpis\": [\"avg_plot_size\", \"crop_types\", \"farmers\", \"owned_area\", \"registrations\", \"total_area\", \"woredas_reporting\"], \"cropAreaByCrop\": [\"area\", \"crop\", \"crop_code\", \"farmers\"], \"cropAreaByRegion\": [\"farmer_count\", \"farmers\", \"region\", \"region_code\"], \"cropAreaByZone\": [\"farmer_count\", \"farmers\", \"zone\", \"zone_code\"], \"cropAreaByWoreda\": [\"farmer_count\", \"farmers\", \"woreda\", \"woreda_code\"], \"cropAreaByKebele\": [\"farmer_count\", \"farmers\", \"kebele\", \"kebele_code\"], \"cropTopWoredas\": [\"area\", \"farmers\", \"woreda\", \"woreda_code\"], \"cropLandTenureSplit\": [\"area\", \"ownership_type\", \"ownership_type_code\", \"parcels\"], \"cropBySeason\": [\"area\", \"farmers\", \"season\", \"season_code\"], \"cropTrendByMonth\": [\"farmers\", \"owned_area\", \"period\", \"total_area\"], \"cropByStatus\": [\"registrations\", \"status\"], \"cropByLifecycleStage\": [\"lifecycle_stage\", \"registrations\"], \"cropByRecordState\": [\"record_state\", \"registrations\"], \"cropPlannedVsActual\": [\"crop\", \"crop_code\", \"cultivated_area\", \"harvested_area\", \"planned_area\", \"sown_area\"], \"cropPlannedVsActualByYear\": [\"crop_year\", \"cultivated_area\", \"harvested_area\", \"planned_area\", \"sown_area\"], \"cropPlannedVsActualByRegion\": [\"cultivated_area\", \"harvested_area\", \"planned_area\", \"region\", \"region_code\", \"sown_area\"], \"cropPlannedVsActualByZone\": [\"cultivated_area\", \"harvested_area\", \"planned_area\", \"sown_area\", \"zone\", \"zone_code\"], \"cropPlannedVsActualByWoreda\": [\"cultivated_area\", \"harvested_area\", \"planned_area\", \"sown_area\", \"woreda\", \"woreda_code\"], \"cropPlannedVsActualByKebele\": [\"cultivated_area\", \"harvested_area\", \"kebele\", \"kebele_code\", \"planned_area\", \"sown_area\"], \"cropProductivity\": [\"area_harvested\", \"crop\", \"crop_code\", \"qty_harvested\", \"yield_per_ha\"], \"cropForecast\": [\"crop\", \"crop_code\", \"forecast_production\", \"harvested_quantity\", \"planned_area\"]};",
           "pm.test('status is 200', () => pm.response.to.have.status(200));",
           "const path = pm.request.url.getPath();",
           "if (path === '/health') {",
